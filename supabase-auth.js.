@@ -1,0 +1,103 @@
+
+document.addEventListener("DOMContentLoaded", () => {
+  const client = window.cociSupabase;
+
+  const authPanel = document.getElementById("auth");
+  const accountPanel = document.getElementById("account");
+  const message = document.getElementById("message");
+
+  if (!client) {
+    message.textContent = "Connection error. Check Supabase configuration.";
+    return;
+  }
+
+  function showMessage(text) {
+    message.textContent = text;
+  }
+
+  function showAccount(user) {
+    authPanel.style.display = "none";
+    accountPanel.style.display = "block";
+    document.getElementById("welcome").textContent =
+      "Welcome, " + (user.user_metadata?.artist_name || user.email);
+  }
+
+  function showLogin() {
+    authPanel.style.display = "block";
+    accountPanel.style.display = "none";
+  }
+
+  document.getElementById("registerBtn").addEventListener("click", async () => {
+    const artistName = document.getElementById("artistName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!artistName || !email || password.length < 8) {
+      showMessage("Enter your artist name, email and a password of at least 8 characters.");
+      return;
+    }
+
+    showMessage("Creating your account...");
+
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { artist_name: artistName }
+      }
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    if (data.session) {
+      showAccount(data.user);
+      showMessage("Your artist account is ready!");
+    } else {
+      showMessage("Registration started. Check your email to confirm your account.");
+    }
+  });
+
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    showMessage("Signing in...");
+
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showAccount(data.user);
+    showMessage("Successfully signed in!");
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showLogin();
+    showMessage("You have signed out.");
+  });
+
+  client.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    if (data.session) showAccount(data.session.user);
+  });
+});
