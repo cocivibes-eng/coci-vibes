@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <title>COCI VIBES | Music Distribution</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101018;
+      color: white;
+    }
+    header {
+      padding: 20px;
+      background: #191923;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #343442;
+    }
+    header h2 { color: #b8ff3d; margin: 0; }
+    main {
+      width: min(900px, 92%);
+      margin: 35px auto;
+    }
+    .hero {
+      padding: 35px 20px;
+      text-align: center;
+      background: linear-gradient(135deg,#25253a,#171720);
+      border-radius: 18px;
+    }
+    .hero h1 { font-size: 36px; margin-bottom: 10px; }
+    .hero span { color: #b8ff3d; }
+    .panel {
+      background: #1b1b27;
+      padding: 24px;
+      border-radius: 14px;
+      margin-top: 22px;
+    }
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input {
+      background: #101018;
+      color: white;
+      border: 1px solid #444455;
+    }
+    button {
+      background: #b8ff3d;
+      color: #111;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #343442;
+      color: white;
+    }
+    .muted { color: #b7b7c5; line-height: 1.6; }
+    #account { display: none; }
+    #message { color: #b8ff3d; overflow-wrap: anywhere; }
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #999;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>COCI VIBES</h2>
+    <span>Music Distribution</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Your Music. <span>Your World.</span></h1>
+      <p class="muted">
+        A home for independent artists.
+        Prepare your releases and manage your music journey.
+      </p>
+    </section>
+
+    <section class="panel" id="auth">
+      <h2>Artist Account</h2>
+      <p class="muted">Create an account or sign in to continue.</p>
+
+      <input id="artistName" type="text"
+        placeholder="Artist or stage name">
+
+      <input id="email" type="email"
+        placeholder="Email address">
+
+      <input id="password" type="password"
+        placeholder="Password" autocomplete="new-password">
+
+      <button id="registerBtn">Create Artist Account</button>
+      <button id="loginBtn" class="secondary">Sign In</button>
+
+      <p id="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="account">
+      <h2>Artist Dashboard</h2>
+      <p id="welcome"></p>
+      <p class="muted">
+        Your account is connected. The next development stage
+        will add music release submissions and your release history.
+      </p>
+      <button id="logoutBtn" class="secondary">Sign Out</button>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 COCI VIBES. All rights reserved.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="supabase-auth.js"></script>
+</body>
+</html>
