@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCI VIBES | Royalties</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#191919;border-bottom:1px solid #333}
+h1{color:#b8ff3d;margin:0}
+main{max-width:1050px;margin:25px auto;padding:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:#1d1d1d;padding:20px;border:1px solid #333;border-radius:12px;margin-bottom:18px}
+.number{font-size:27px;color:#b8ff3d;font-weight:bold}
+.muted{color:#999}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #333}
+th{color:#b8ff3d}
+.tablewrap{overflow-x:auto}
+button{background:#b8ff3d;color:#111;border:0;border-radius:7px;padding:12px 17px;font-weight:bold}
+a{color:#b8ff3d;text-decoration:none}
+#message{color:#b8ff3d;margin:15px 0}
+@media(max-width:650px){.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>COCI VIBES</h1>
+<p class="muted">Royalty Management Centre</p>
+</header>
+
+<main>
+<div id="message">Checking account...</div>
+
+<h2>Your royalty overview</h2>
+<p class="muted">Track verified royalty statements from your distributor.</p>
+
+<div class="cards">
+<div class="card">
+<p class="muted">Total reported</p>
+<div class="number" id="total">$0.00</div>
+</div>
+<div class="card">
+<p class="muted">Available reports</p>
+<div class="number" id="count">0</div>
+</div>
+<div class="card">
+<p class="muted">Latest statement</p>
+<div class="number" id="latest">—</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Royalty statements</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Period</th>
+<th>Amount</th>
+<th>Currency</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="statements">
+<tr><td colspan="4">Loading statements...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>How royalties work</h2>
+<p class="muted">
+Streaming services report usage and earnings to a distribution
+provider. The provider supplies royalty statements which can
+then be imported into COCI VIBES.
+</p>
+<p class="muted">
+No earnings are estimated or invented here. Your actual reports
+will appear when verified provider statements are available.
+</p>
+</div>
+
+<p><a href="dashboard.html">← Back to Artist Dashboard</a></p>
+</main>
+
+<script>
+(async function(){
+const db=window.cociSupabase;
+const message=document.getElementById("message");
+const table=document.getElementById("statements");
+
+function say(text){message.textContent=text;}
+
+function money(amount,currency){
+ const value=Number(amount);
+ if(!Number.isFinite(value))return "—";
+ return value.toFixed(2);
+}
+
+if(!db){
+ say("Supabase configuration could not load.");
+ return;
+}
+
+try{
+ const {data:session,error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+
+ const user=session?.session?.user;
+ if(!user){
+  say("Please sign in first.");
+  setTimeout(()=>location.href="index.html",1500);
+  return;
+ }
+
+ const {data,error}=await db
+  .from("royalty_statements")
+  .select("*")
+  .eq("user_id",user.id)
+  .order("created_at",{ascending:false});
+
+ if(error)throw error;
+
+ const items=data||[];
+ document.getElementById("count").textContent=items.length;
+
+ const total=items.reduce((sum,item)=>{
+  const value=Number(item.amount);
+  return sum+(Number.isFinite(value)?value:0);
+ },0);
+
+ const currencies=[...new Set(items.map(x=>x.currency).filter(Boolean))];
+
+ document.getElementById("total").textContent=
+  currencies.length===1?currencies[0]+" "+total.toFixed(2):
+  total.toFixed(2)+" (mixed currencies)";
+
+ document.getElementById("latest").textContent=
+  items[0]?.period||items[0]?.statement_period||"—";
+
+ table.replaceChildren();
+
+ if(items.length===0){
+  table.innerHTML="<tr><td colspan='4'>No royalty statements available yet.</td></tr>";
+ }else{
+  items.forEach(item=>{
+   const tr=document.createElement("tr");
+
+   const values=[
+    item.period||item.statement_period||"—",
+    money(item.amount,item.currency),
+    item.currency||"—",
+    item.status||"Reported"
+   ];
+
+   values.forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   });
+
+   table.appendChild(tr);
+  });
+ }
+
+ say("Royalty centre connected. Showing available statements.");
+
+}catch(error){
+ say("Could not load royalty statements: "+error.message);
+}
+})();
+</script>
+</body>
+</html>
