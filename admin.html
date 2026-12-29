@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCI VIBES | Admin Centre</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#191919;padding:20px;border-bottom:1px solid #333}
+h1{color:#b8ff3d;margin:0}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.card{background:#1c1c1c;border:1px solid #333;border-radius:12px;padding:20px;margin:18px 0}
+.muted{color:#999}
+input,select,textarea{width:100%;padding:12px;background:#292929;color:white;border:1px solid #444;border-radius:7px;margin:7px 0}
+button{padding:11px 16px;border:0;border-radius:7px;cursor:pointer;font-weight:bold;margin:5px}
+.approve{background:#b8ff3d;color:#111}
+.reject{background:#ff6666;color:#111}
+.refresh{background:#333;color:white}
+table{width:100%;border-collapse:collapse;min-width:650px}
+td,th{text-align:left;padding:12px;border-bottom:1px solid #333}
+th{color:#b8ff3d}
+.tablewrap{overflow-x:auto}
+#message{color:#b8ff3d;margin:15px 0}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>COCI VIBES</h1>
+<p class="muted">Administrator Control Centre</p>
+</header>
+
+<main>
+<div id="message">Checking administrator access...</div>
+
+<div class="card">
+<h2>Release Management</h2>
+<p class="muted">Review and manage artist submissions.</p>
+<button class="refresh" id="refresh">REFRESH RELEASES</button>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Artist</th>
+<th>Title</th>
+<th>Type</th>
+<th>Status</th>
+<th>Review</th>
+</tr>
+</thead>
+<tbody id="releaseRows">
+<tr><td colspan="5">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Selected Release</h2>
+<p id="selectedInfo" class="muted">Select a release to review.</p>
+
+<label>Administrator note</label>
+<textarea id="adminNote" rows="4"
+placeholder="Write a review note..."></textarea>
+
+<button class="approve" id="approveBtn" disabled>APPROVE</button>
+<button class="reject" id="rejectBtn" disabled>REJECT</button>
+</div>
+
+<div class="card">
+<h2>Admin Security</h2>
+<p class="muted">
+This page requires an authenticated administrator.
+Database permissions must also enforce administrator access.
+</p>
+<button class="refresh" id="logoutBtn">SIGN OUT</button>
+</div>
+</main>
+
+<script>
+(async function(){
+const db=window.cociSupabase;
+const message=document.getElementById("message");
+const rows=document.getElementById("releaseRows");
+const approve=document.getElementById("approveBtn");
+const reject=document.getElementById("rejectBtn");
+
+let selected=null;
+let isAdmin=false;
+
+function say(text){message.textContent=text;}
+
+function clearSelection(){
+ selected=null;
+ approve.disabled=true;
+ reject.disabled=true;
+ document.getElementById("selectedInfo").textContent=
+ "Select a release to review.";
+ document.getElementById("adminNote").value="";
+}
+
+async function checkAdmin(){
+ if(!db){
+  say("Supabase configuration failed.");
+  return false;
+ }
+
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){
+  say("Please sign in first.");
+  return false;
+ }
+
+ const {data:profile,error:profileError}=await db
+  .from("profiles")
+  .select("*")
+  .eq("id",data.session.user.id)
+  .maybeSingle();
+
+ if(profileError){
+  say("Could not verify administrator permissions: "+profileError.message);
+  return false;
+ }
+
+ const role=String(profile?.role||"").toLowerCase();
+ if(role!=="admin"){
+  say("Access denied. This account is not an administrator.");
+  return false;
+ }
+
+ isAdmin=true;
+ say("Administrator access verified.");
+ return true;
+}
+
+async function loadReleases(){
+ if(!isAdmin)return;
+
+ rows.innerHTML="<tr><td colspan='5'>Loading...</td></tr>";
+ clearSelection();
+
+ const {data,error}=await db
+  .from("releases")
+  .select("id,artist_name,title,release_type,status,release_date")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  rows.innerHTML="<tr><td colspan='5'>Unable to load releases.</td></tr>";
+  say("Database permission error: "+error.message);
+  return;
+ }
+
+ rows.replaceChildren();
+
+ if(!data.length){
+  rows.innerHTML="<tr><td colspan='5'>No submissions yet.</td></tr>";
+  return;
+ }
+
+ data.forEach(item=>{
+  const tr=document.createElement("tr");
+
+  [item.artist_name,item.title,item.release_type,item.status]
+   .forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value||"—";
+    tr.appendChild(td);
+   });
+
+  const action=document.createElement("td");
+  const button=document.createElement("button");
+  button.textContent="REVIEW";
+  button.className="refresh";
+  button.onclick=()=>{
+   selected=item;
+   document.getElementById("selectedInfo").textContent=
+    item.artist_name+" — "+item.title+
+    " | "+(item.release_date||"No date");
+   document.getElementById("adminNote").value="";
+   approve.disabled=false;
+   reject.disabled=false;
+  };
+  action.appendChild(button);
+  tr.appendChild(action);
+  rows.appendChild(tr);
+ });
+}
+
+async function updateStatus(status){
+ if(!isAdmin||!selected)return;
+
+ const note=document.getElementById("adminNote").value.trim();
+
+ approve.disabled=true;
+ reject.disabled=true;
+
+ const {error}=await db.from("releases").update({
+  status:status,
+  admin_note:note
+ }).eq("id",selected.id);
+
+ if(error){
+  say("Update failed: "+error.message);
+ }else{
+  say("Release updated: "+status);
+  await loadReleases();
+ }
+}
+
+approve.onclick=()=>updateStatus("approved");
+reject.onclick=()=>updateStatus("rejected");
+
+document.getElementById("refresh").onclick=loadReleases;
+
+document.getElementById("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ location.href="index.html";
+};
+
+if(await checkAdmin())await loadReleases();
+})();
+</script>
+</body>
+</html>
