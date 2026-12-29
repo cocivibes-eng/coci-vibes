@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCI VIBES | Artist Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root {
+  --bg:#101010; --panel:#1c1c1c; --muted:#999;
+  --lime:#b8ff3d; --border:#303030;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#171717;border-bottom:1px solid var(--border)}
+header h2{margin:0;color:var(--lime)}
+header p{margin:7px 0 0;color:var(--muted)}
+.layout{display:flex;max-width:1200px;margin:auto;min-height:90vh}
+nav{width:210px;padding:20px;border-right:1px solid var(--border)}
+nav button{display:block;width:100%;text-align:left;padding:14px;margin:5px 0;background:transparent;color:white;border:0;border-radius:8px}
+nav button.active,nav button:hover{background:#292929;color:var(--lime)}
+main{flex:1;padding:25px;min-width:0}
+h1{margin-top:0}
+.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:var(--panel);padding:20px;border:1px solid var(--border);border-radius:12px;margin-bottom:18px}
+.stat{font-size:28px;color:var(--lime);font-weight:bold;margin-top:12px}
+button.primary{background:var(--lime);color:#111;border:0;padding:13px 18px;border-radius:8px;font-weight:bold}
+button.secondary{background:#292929;color:white;border:1px solid #444;padding:11px 15px;border-radius:8px}
+button{cursor:pointer}
+a{color:var(--lime);text-decoration:none}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:13px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted)}
+.section{display:none}
+.section.active{display:block}
+.status{display:inline-block;padding:5px 9px;background:#303030;border-radius:20px;font-size:12px}
+#notice{color:var(--lime);margin:15px 0}
+.mobile-menu{display:none}
+@media(max-width:700px){
+ .layout{display:block}
+ nav{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}
+ nav button{white-space:nowrap;width:auto}
+ main{padding:16px}
+ .cards{grid-template-columns:1fr}
+ table{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>COCI VIBES</h2>
+<p>Artist Control Centre</p>
+</header>
+
+<div class="layout">
+<nav>
+<button class="active" data-section="overview">Overview</button>
+<button data-section="releases">My Releases</button>
+<button data-section="royalties">Royalties</button>
+<button data-section="plans">Plans</button>
+<button data-section="distribution">Distribution</button>
+<button id="logoutBtn">Sign out</button>
+</nav>
+
+<main>
+<div id="notice">Checking your account...</div>
+
+<section id="overview" class="section active">
+<h1>Artist Dashboard</h1>
+<p class="muted">Manage your music and releases from one place.</p>
+
+<div class="cards">
+<div class="card">
+<p class="muted">Total releases</p>
+<div class="stat" id="totalReleases">—</div>
+</div>
+<div class="card">
+<p class="muted">Pending review</p>
+<div class="stat" id="pendingReleases">—</div>
+</div>
+<div class="card">
+<p class="muted">Approved releases</p>
+<div class="stat" id="approvedReleases">—</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Welcome to COCI VIBES</h2>
+<p id="artistEmail" class="muted"></p>
+<p>Ready to release your next song?</p>
+<a href="release.html"><button class="primary">CREATE A RELEASE</button></a>
+</div>
+
+<div class="card">
+<h2>Recent activity</h2>
+<div id="recentActivity" class="muted">Loading releases...</div>
+</div>
+</section>
+
+<section id="releases" class="section">
+<h1>My Releases</h1>
+<p class="muted">Track your submitted music.</p>
+<div class="card">
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th></tr>
+</thead>
+<tbody id="releaseRows">
+<tr><td colspan="4">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+<br>
+<a href="release.html"><button class="primary">SUBMIT NEW RELEASE</button></a>
+</div>
+</section>
+
+<section id="royalties" class="section">
+<h1>Royalty Reports</h1>
+<div class="card">
+<h2>Your royalty statements</h2>
+<p class="muted">
+Royalty reports will appear here when verified statements
+are received from a connected distribution provider.
+</p>
+<p>No verified royalty statements are available yet.</p>
+</div>
+</section>
+
+<section id="plans" class="section">
+<h1>Distribution Plans</h1>
+<p class="muted">Choose a plan when the payment system is ready.</p>
+<div class="cards">
+<div class="card">
+<h2>Free</h2>
+<div class="stat">$0</div>
+<p>Basic artist account.</p>
+<p>Release submission access.</p>
+</div>
+<div class="card">
+<h2>Starter</h2>
+<div class="stat">$3</div>
+<p>Proposed price per release.</p>
+<p>For independent artists.</p>
+</div>
+<div class="card">
+<h2>Pro</h2>
+<div class="stat">$7</div>
+<p>Proposed price per release.</p>
+<p>For growing artists.</p>
+</div>
+</div>
+<p class="muted">
+These are proposed prices, not active offers.
+Checkout is not connected yet.
+</p>
+</section>
+
+<section id="distribution" class="section">
+<h1>Distribution Centre</h1>
+<div class="card">
+<h2>Music delivery</h2>
+<p class="muted">
+Your selected streaming platforms are saved with your release.
+Actual delivery requires a verified distribution provider
+and an active provider integration.
+</p>
+<p>Provider connection: Not configured</p>
+<p>Automatic delivery: Not active</p>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function(){
+const db = window.cociSupabase;
+const notice = document.getElementById("notice");
+let currentUser = null;
+
+function message(text){
+  notice.textContent = text;
+}
+
+document.querySelectorAll("nav button[data-section]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("nav button[data-section]")
+      .forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".section")
+      .forEach(s=>s.classList.remove("active"));
+
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.section)
+      .classList.add("active");
+  });
+});
+
+async function loadDashboard(){
+  if(!db){
+    message("Supabase failed to load. Check your configuration.");
+    return;
+  }
+
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error) throw error;
+
+    currentUser = data.session?.user;
+
+    if(!currentUser){
+      message("Please sign in first.");
+      setTimeout(()=>location.href="index.html",1500);
+      return;
+    }
+
+    document.getElementById("artistEmail").textContent =
+      currentUser.email || "Artist account";
+
+    const {data: releases,error: releaseError} = await db
+      .from("releases")
+      .select("id,title,release_type,release_date,status,created_at")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false});
+
+    if(releaseError) throw releaseError;
+
+    const items = releases || [];
+
+    document.getElementById("totalReleases").textContent =
+      items.length;
+
+    document.getElementById("pendingReleases").textContent =
+      items.filter(r=>String(r.status).toLowerCase()==="pending").length;
+
+    document.getElementById("approvedReleases").textContent =
+      items.filter(r=>String(r.status).toLowerCase()==="approved").length;
+
+    const rows = document.getElementById("releaseRows");
+
+    if(items.length===0){
+      rows.innerHTML =
+        '<tr><td colspan="4">No releases submitted yet.</td></tr>';
+    }else{
+      rows.replaceChildren();
+
+      items.forEach(r=>{
+        const tr=document.createElement("tr");
+        [r.title,r.release_type,r.release_date,r.status].forEach(value=>{
+          const td=document.createElement("td");
+          td.textContent=value || "—";
+          tr.appendChild(td);
+        });
+        rows.appendChild(tr);
+      });
+    }
+
+    const recent = document.getElementById("recentActivity");
+    recent.textContent = items.length
+      ? items.slice(0,5).map(r=>r.title+" — "+(r.status||"Pending")).join(" | ")
+      : "No activity yet. Submit your first release.";
+
+    message("Your artist dashboard is connected.");
+
+  }catch(error){
+    message("Dashboard error: "+error.message);
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  if(!db)return;
+  const {error}=await db.auth.signOut();
+  if(error){
+    message(error.message);
+    return;
+  }
+  location.href="index.html";
+});
+
+loadDashboard();
+})();
+</script>
+</body>
+</html>
