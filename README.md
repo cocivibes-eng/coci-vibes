@@ -27,6 +27,8 @@ In GitHub, open Settings > Pages. Choose Deploy from a branch, select `main` and
 ## 3. Payments
 The Starter/Pro/Label prices currently shown are proposals. Checkout is not live until a trusted server-side payment function is deployed, Flutterwave credentials are stored as server secrets, webhook signatures are verified, and a successful payment is reconciled against the order in the database. Do not accept payment confirmation from a browser redirect alone. Do not put Flutterwave secret credentials in this repository.
 
+Deploy the payment functions from this repository with the Supabase CLI: `supabase functions deploy create-checkout` and `supabase functions deploy flutterwave-webhook --no-verify-jwt`. Add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `FLW_SECRET_KEY`, and `SITE_URL` using Supabase Function Secrets. Configure the Flutterwave webhook URL to point to `/functions/v1/flutterwave-webhook`. Test using Flutterwave test credentials before switching to live credentials. The payment return page is informational; only the verified webhook marks an order successful.
+
 ## 4. Music distribution
 A submitted release is an intake request for COCI VIBES review. Selecting Spotify, Apple Music, YouTube Music, TikTok, Amazon Music or Deezer does NOT deliver the music to those services. Actual delivery requires a contracted/approved distributor or a platform delivery API, provider credentials, metadata validation, and a server-side delivery integration. No provider is connected in this repository yet; the site must not claim a release has gone live until provider confirmation is received.
 
