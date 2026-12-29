@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCI VIBES | Plans</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191919;border-bottom:1px solid #333}
+h1{color:#b8ff3d;margin:0}
+main{max-width:1100px;margin:35px auto;padding:15px}
+.intro{text-align:center;margin-bottom:35px}
+.intro p,.muted{color:#999;line-height:1.6}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:#1d1d1d;border:1px solid #333;border-radius:13px;padding:22px}
+.featured{border:1px solid #b8ff3d}
+.price{font-size:30px;font-weight:bold;color:#b8ff3d;margin:18px 0}
+.card ul{padding-left:20px;line-height:2;color:#ccc}
+button{width:100%;padding:13px;background:#b8ff3d;color:#111;border:0;border-radius:7px;font-weight:bold}
+button:disabled{background:#444;color:#aaa}
+#message{color:#b8ff3d;text-align:center;margin:25px}
+a{color:#b8ff3d;text-decoration:none}
+@media(max-width:850px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>COCI VIBES</h1>
+<p class="muted">Artist Distribution Plans</p>
+</header>
+
+<main>
+<div class="intro">
+<h2>Choose your music journey</h2>
+<p>Simple plans for independent artists and growing music labels.</p>
+</div>
+
+<div class="plans">
+
+<div class="card">
+<h2>Free</h2>
+<div class="price">$0</div>
+<p class="muted">For artists getting started.</p>
+<ul>
+<li>Artist account</li>
+<li>Basic dashboard</li>
+<li>Release submission access</li>
+<li>Release status tracking</li>
+<li>Basic support</li>
+</ul>
+<button disabled>AVAILABLE LATER</button>
+</div>
+
+<div class="card">
+<h2>Starter</h2>
+<div class="price">$3</div>
+<p class="muted">Per release · Proposed</p>
+<ul>
+<li>Everything in Free</li>
+<li>Release review</li>
+<li>Artwork and audio uploads</li>
+<li>Submission tracking</li>
+<li>Standard support</li>
+</ul>
+<button disabled>PAYMENTS COMING SOON</button>
+</div>
+
+<div class="card featured">
+<h2>Pro</h2>
+<div class="price">$7</div>
+<p class="muted">Per release · Proposed</p>
+<ul>
+<li>Everything in Starter</li>
+<li>Priority review</li>
+<li>Detailed release reports</li>
+<li>Royalty statement access</li>
+<li>Priority support</li>
+</ul>
+<button disabled>PAYMENTS COMING SOON</button>
+</div>
+
+<div class="card">
+<h2>Label</h2>
+<div class="price">$15</div>
+<p class="muted">Monthly · Proposed</p>
+<ul>
+<li>Multiple artist management</li>
+<li>Label dashboard</li>
+<li>Release management</li>
+<li>Reports and analytics</li>
+<li>Label support</li>
+</ul>
+<button disabled>PAYMENTS COMING SOON</button>
+</div>
+
+</div>
+
+<div id="message">
+These are proposed prices, not active subscriptions.
+Checkout is not yet connected.
+</div>
+
+<div class="card">
+<h2>Need help?</h2>
+<p class="muted">
+Contact COCI VIBES support for information about plans and distribution.
+</p>
+<a href="index.html">← Return to homepage</a>
+</div>
+</main>
+</body>
+</html>
