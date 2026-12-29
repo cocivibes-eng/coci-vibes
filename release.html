@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COCI VIBES | Release Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif;padding:22px}
+main{max-width:650px;margin:25px auto}
+h1{color:#b8ff3d}
+p{color:#aaa}
+.card{background:#1d1d1d;padding:22px;border-radius:14px;margin-top:20px}
+label{display:block;margin:17px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid #444;border-radius:8px;background:#292929;color:white}
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.platforms label{display:flex;gap:8px;align-items:center;margin:8px 0}
+.platforms input{width:auto}
+button{width:100%;padding:15px;background:#b8ff3d;border:0;border-radius:8px;font-weight:bold;margin-top:22px}
+#message{margin-top:18px;line-height:1.5}
+a{color:#b8ff3d}
+</style>
+</head>
+<body>
+<main>
+<h1>COCI VIBES</h1>
+<p>Artist Release Studio</p>
+
+<div class="card">
+<h2>Submit a new release</h2>
+<p>Your music will be submitted for review.</p>
+
+<form id="releaseForm">
+<label>Artist name</label>
+<input id="artist" required>
+
+<label>Release title</label>
+<input id="title" required>
+
+<label>Release type</label>
+<select id="type" required>
+<option value="Single">Single</option>
+<option value="EP">EP</option>
+<option value="Album">Album</option>
+</select>
+
+<label>Release date</label>
+<input id="date" type="date" required>
+
+<label>Audio file</label>
+<input id="audio" type="file" accept="audio/*" required>
+
+<label>Cover artwork</label>
+<input id="artwork" type="file" accept="image/*" required>
+
+<label>Choose platforms</label>
+<div class="platforms">
+<label><input type="checkbox" value="Spotify"> Spotify</label>
+<label><input type="checkbox" value="Apple Music"> Apple Music</label>
+<label><input type="checkbox" value="YouTube Music"> YouTube Music</label>
+<label><input type="checkbox" value="TikTok"> TikTok</label>
+<label><input type="checkbox" value="Amazon Music"> Amazon Music</label>
+<label><input type="checkbox" value="Deezer"> Deezer</label>
+</div>
+
+<button id="submitBtn" type="submit">SUBMIT RELEASE</button>
+</form>
+
+<div id="message"></div>
+<p><a href="index.html">Back to COCI VIBES homepage</a></p>
+</div>
+</main>
+
+<script>
+const db = window.cociSupabase;
+const form = document.getElementById("releaseForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+function show(text) {
+  message.textContent = text;
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!db) {
+    show("Supabase configuration could not load. Check supabase-config.js.");
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "UPLOADING...";
+
+  let audioPath;
+  let artworkPath;
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = sessionData.session?.user;
+
+    if (!user) {
+      throw new Error("Please sign in on the homepage first.");
+    }
+
+    const artist = document.getElementById("artist").value.trim();
+    const title = document.getElementById("title").value.trim();
+    const type = document.getElementById("type").value;
+    const date = document.getElementById("date").value;
+    const audio = document.getElementById("audio").files[0];
+    const artwork = document.getElementById("artwork").files[0];
+
+    const platforms = Array.from(
+      document.querySelectorAll(".platforms input:checked")
+    ).map(item => item.value);
+
+    if (!audio || !artwork) {
+      throw new Error("Please select both audio and artwork files.");
+    }
+
+    if (!audio.type.startsWith("audio/")) {
+      throw new Error("Please select a valid audio file.");
+    }
+
+    if (!artwork.type.startsWith("image/")) {
+      throw new Error("Please select a valid image file.");
+    }
+
+    if (platforms.length === 0) {
+      throw new Error("Please select at least one platform.");
+    }
+
+    const safeName = file =>
+      file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const folder = user.id + "/" + crypto.randomUUID();
+
+    audioPath = folder + "/" + safeName(audio);
+    artworkPath = folder + "/" + safeName(artwork);
+
+    const audioUpload = await db.storage
+      .from("release-assets")
+      .upload(audioPath, audio);
+
+    if (audioUpload.error) throw audioUpload.error;
+
+    const artworkUpload = await db.storage
+      .from("release-assets")
+      .upload(artworkPath, artwork);
+
+    if (artworkUpload.error) throw artworkUpload.error;
+
+    const { error: insertError } = await db
+      .from("releases")
+      .insert({
+        user_id: user.id,
+        artist_name: artist,
+        title: title,
+        release_type: type,
+        release_date: date,
+        audio_path: audioPath,
+        artwork_path: artworkPath,
+        platforms: platforms,
+        status: "pending"
+      });
+
+    if (insertError) throw insertError;
+
+    show("Success! Your release has been submitted for review.");
+    form.reset();
+
+  } catch (error) {
+    show("Submission failed: " + error.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "SUBMIT RELEASE";
+  }
+});
+</script>
+</body>
+</html>
